@@ -1,0 +1,16 @@
+﻿@model IEnumerable<StoryBlog.Models.Story>
+@{
+    ViewData["Title"] = "All Stories";
+}
+
+<h2 class="mb-4">All Stories</h2>
+<a asp-action="Create" class="btn btn-primary mb-4">Add New Story</a>
+
+<div id="storiesContainer" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @foreach (var story in Model)
+    {
+        @await Html.PartialAsync("_StoryCardPartial", story)
+    }
+</div>
+
+

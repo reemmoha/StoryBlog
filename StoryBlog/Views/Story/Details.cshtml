@@ -1,0 +1,63 @@
+﻿@model StoryBlog.Models.Story
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="container my-4">
+    <!-- عنوان القصة -->
+    <h2 class="mb-3">@Model.Title</h2>
+    <p class="text-muted">
+        By: <strong>@Model.Author?.UserName ?? "Unknown"</strong> |
+        Category: <strong>@Model.Category?.Name ?? "None"</strong> |
+        Posted on: @Model.CreatedAt.ToShortDateString()
+    </p>
+
+    <!-- محتوى القصة -->
+    <div class="mb-4">
+        <p>@Model.Content</p>
+    </div>
+
+    <hr />
+
+    <!-- التعليقات -->
+    <h4>Comments (@(Model.Comments?.Count() ?? 0))</h4>
+    <div class="mb-4">
+        @if (Model.Comments != null && Model.Comments.Any())
+        {
+            @foreach (var comment in Model.Comments.OrderByDescending(c => c.CreatedAt))
+            {
+                <div class="border p-3 mb-2 rounded shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong>@comment.User?.UserName ?? "Unknown"</strong>
+                        <small class="text-muted">@comment.CreatedAt.ToShortDateString()</small>
+                    </div>
+                    <p class="mb-0">@comment.Content</p>
+                </div>
+            }
+        }
+        else
+        {
+            <p class="text-muted">No comments yet. Be the first to comment!</p>
+        }
+    </div>
+
+    <!-- إضافة تعليق -->
+    @if (User.Identity.IsAuthenticated)
+    {
+        <form asp-controller="Comment" asp-action="Create" method="post" class="mb-4">
+            <input type="hidden" name="StoryId" value="@Model.Id" />
+            <div class="mb-2">
+                <textarea name="Content" class="form-control" rows="3" placeholder="Add your comment..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Post Comment</button>
+        </form>
+    }
+    else
+    {
+        <p>
+            <a asp-controller="Account" asp-action="Login">Login</a> to post a comment.
+        </p>
+    }
+
+    <a asp-action="Index" class="btn btn-secondary mt-3">Back to All Stories</a>
+</div>
